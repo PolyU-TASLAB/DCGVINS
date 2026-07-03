@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/972d752d-63a7-4f92-9538-d73206b1beeb" width="90%" alt="DC-GVINS System Overview">
+  <img src="https://github.com/user-attachments/assets/6f7ff0ce-68c4-4690-9eaa-aef1d19712bd" width="90%" alt="DC-GVINS System Overview">
 </p>
 
 **DC-GVINS** is a fully distributed, tightly coupled framework that integrates **infrastructure-free double-difference (DD) GNSS constraints** into visual-inertial state estimation for multi-agent systems. By exploiting the geometric co-observation of satellites between agents, DC-GVINS eliminates common-mode atmospheric and clock errors without requiring static base stations, achieving simultaneous improvement in both absolute and relative positioning accuracy.
