@@ -26,8 +26,8 @@ test "$DURATION" -le 1600
 
 GVINS="$WS_N/src/GVINS"
 
-BAG_M="$DATASET/Algorithm_Input/Agent_M_runtime_1600s.bag"
-BAG_N="$DATASET/Algorithm_Input/Agent_N_runtime_1600s.bag"
+BAG_M="$DATASET/Algorithm_Input/Agent_M.bag"
+BAG_N="$DATASET/Algorithm_Input/Agent_N.bag"
 
 test -s "$BAG_M"
 test -s "$BAG_N"

@@ -1,48 +1,47 @@
-# DC-GVINS: Tightly-Coupled Double-Difference GNSS for Collaborative Visual-Inertial Positioning
+<h1 align="center">DC-GVINS</h1>
+<p align="center"><strong>Tightly-Coupled Double-Difference GNSS for Cooperative Visual-Inertial Positioning</strong></p>
+<p align="center">Trustworthy AI and Autonomous Systems Laboratory · The Hong Kong Polytechnic University</p>
 
 <p align="center">
   <a href="https://youtu.be/2zWdf0J1EU0"><img src="https://img.shields.io/badge/Video-YouTube-red?logo=youtube" alt="Video"></a>
-  <a href="#citation"><img src="https://img.shields.io/badge/Paper-Under%20Review-blue" alt="Paper"></a>
-  <a href="#license"><img src="https://img.shields.io/badge/License-GPL--3.0-green" alt="License"></a>
+  <a href="#datasets"><img src="https://img.shields.io/badge/Datasets-UAV%20%7C%20Handheld-blue" alt="Datasets"></a>
+  <img src="https://img.shields.io/badge/Ubuntu-20.04-orange?logo=ubuntu" alt="Ubuntu 20.04">
+  <img src="https://img.shields.io/badge/ROS-Noetic-22314e?logo=ros" alt="ROS Noetic">
+  <a href="#license"><img src="https://img.shields.io/badge/License-GPL--3.0-green" alt="GPL-3.0"></a>
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/6f7ff0ce-68c4-4690-9eaa-aef1d19712bd" width="90%" alt="DC-GVINS System Overview">
+  <a href="#overview">Overview</a> · <a href="#installation">Installation</a> · <a href="#datasets">Datasets</a> · <a href="#run-the-system">Run</a> · <a href="#visualization-and-runtime-monitoring">Visualization</a> · <a href="#citation">Citation</a>
 </p>
 
-**DC-GVINS** integrates infrastructure-free double-difference (DD) GNSS pseudorange constraints into GNSS–visual–inertial state estimation. By using common-satellite observations between moving agents, the framework mitigates common-mode GNSS errors without requiring a fixed base station or pre-surveyed anchor during online estimation.
+## Overview
 
-The public implementation uses a two-agent configuration: Agent M runs DC-GVINS, while Agent N independently runs GVINS and supplies its estimated position and GNSS observations. Reference trajectories are used only for offline evaluation.
+**DC-GVINS** integrates double-difference (DD) GNSS pseudorange constraints into a GNSS–visual–inertial sliding-window estimator. Moving agents share common-satellite observations and estimated peer positions, without requiring a fixed base station or pre-surveyed anchor during online estimation.
 
-## Key features
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/6f7ff0ce-68c4-4690-9eaa-aef1d19712bd" width="90%" alt="DC-GVINS system architecture">
+</p>
 
-- **Infrastructure-free cooperation:** moving peers provide common-satellite observations for DD processing.
-- **Tightly coupled optimization:** visual, inertial, GNSS pseudorange/Doppler and cooperative DD factors are integrated into the local sliding-window graph.
-- **Distributed estimation:** the two agents maintain separate estimators; the released configuration uses unidirectional position information flow from N to M.
-- **Quality-aware DD:** elevation, C/N0, communication-dependent weighting, shared-reference covariance, peer-position uncertainty and MAD-based outlier rejection.
-- **Graceful degradation:** invalid or stale peer constraints are excluded, allowing independent GVINS estimation when cooperative information is unavailable.
+Agent M runs DC-GVINS; Agent N independently runs GVINS and supplies its estimated position and GNSS observations. The released setup uses unidirectional peer-position information flow from N to M.
 
+### Key features
+
+- **Tightly coupled estimation:** visual, inertial, GNSS pseudorange/Doppler and cooperative DD constraints.
+- **Quality-aware cooperation:** elevation, C/N0 and communication-dependent weighting, with MAD-based screening.
+- **Uncertainty-aware DD factors:** full shared-reference covariance, peer-position uncertainty propagation and Cholesky whitening.
+- **Graceful degradation:** invalid or stale cooperative constraints are excluded; the local estimator can operate without them.
+- **Live diagnostics:** dual-agent RViz trajectories, terminal playback progress and real-time DD monitoring.
 
 ### Adaptive DD weighting
 
-The released implementation combines satellite elevation,
-C/N0 and communication-dependent weights. A bounded rational
-mapping is applied to the combined elevation and C/N0 weight,
-with a fixed gain of 4 in the current engineering configuration.
+The released engineering configuration uses a bounded rational mapping of the combined elevation and C/N0 weight (fixed gain of 4), followed by communication-dependent scaling. The resulting weights scale the full DD measurement covariance; peer-position uncertainty is then added separately. See [`dd_adaptive_weighting.h`](estimator/src/factor/dd_adaptive_weighting.h) and [`gnss_dd_vector_factor_realtime.hpp`](estimator/src/factor/gnss_dd_vector_factor_realtime.hpp).
 
-The resulting weights are incorporated into the full DD
-measurement covariance, accounting for shared-reference
-correlations and peer-position uncertainty. MAD-based screening
-is used to reject inconsistent DD observations.
+## Installation
 
-The implementation details are available in
-[`dd_adaptive_weighting.h`](estimator/src/factor/dd_adaptive_weighting.h)
-and
-[`gnss_dd_vector_factor_realtime.hpp`](estimator/src/factor/gnss_dd_vector_factor_realtime.hpp).
+### Requirements
 
-## 1. Requirements
 
-The release was exercised on Ubuntu 20.04 with ROS Noetic. The older Ubuntu 16.04/ROS Kinetic instructions do not describe this release.
+The release was exercised on Ubuntu 20.04 with ROS Noetic. 
 
 | Component | Tested environment |
 |---|---|
@@ -67,7 +66,8 @@ sudo apt-get install -y git curl cmake build-essential \
 
 For real-world deployment, a camera, IMU, raw-measurement GNSS receiver (e.g. u-blox F9P), camera–IMU calibration and a peer-to-peer communication link are required. The released sequences use a monocular visual–inertial configuration.
 
-## 2. Build
+### Build
+
 
 ```bash
 git clone https://github.com/PolyU-TASLAB/DCGVINS.git
@@ -84,137 +84,163 @@ The pinned dependencies are:
 
 See `dependencies/versions.txt` for the recorded build environment. The DC-GVINS build and DD vector-factor regression test were verified locally; the dual-agent playback was validated using the existing patched standalone GVINS workspace. A fresh end-to-end build of the public peer workspace should be checked before claiming clean-install reproduction.
 
-## 3. Datasets
+## Datasets
 
-Two synchronized sensor-only runtime datasets are available for the two-agent demonstration. Large ROS bags are hosted externally; calibration, playback topic lists, checksums and the public reference CSV are included in `dataset/`.
+Two synchronized, sensor-only playback datasets are provided for the public two-agent demonstration. ROS bags are hosted on Dropbox; calibration files, playback topic lists and SHA-256 manifests are included in the repository.
 
-| Sequence | Platform | Public playback | Agent M bag | Agent N bag | Reference |
-|---|---|---:|---|---|---|
-| Experiment 2 | UAV | ~159 s | [Download M][uav-m] | [Download N][uav-n] | [M RTK](dataset/experiment2/ground_truth/Agent_M_RTK_GT.csv) |
-| Experiment 3 | Handheld | ~1600 s | [Download M][hand-m] | [Download N][hand-n] | [M RTK](dataset/experiment3/ground_truth/Agent_M_RTK_GT.csv) |
+| Platform | Playback duration (approx.) | Agent M | Agent N |
+|---|---:|---|---|
+| **UAV** | 159 s | [Agent_M_UAV.bag][uav-m] | [Agent_N_UAV.bag][uav-n] |
+| **Handheld** | 1600 s | [Agent_M.bag][hand-m] | [Agent_N.bag][hand-n] |
 
 [uav-m]: https://www.dropbox.com/scl/fi/8zuv04oqbdtq47ez92q96/Agent_M_UAV.bag?rlkey=d2n4zjcpfo38kh33an0ao80qk&st=kyz8f5lf&dl=0
 [uav-n]: https://www.dropbox.com/scl/fi/sfwym9a4x3h066vzjcbv7/Agent_N_UAV.bag?rlkey=mxt3wrnatrjiy65wayq2p1wgi&st=gcehrrck&dl=0
 [hand-m]: https://www.dropbox.com/scl/fi/giwg1b4pmscphu2x770z5/Agent_M.bag?rlkey=z43e722t6rmhy8xju40bteqep&st=5ztt2on2&dl=0
 [hand-n]: https://www.dropbox.com/scl/fi/aeqc0o9gx79057qie7z7n/Agent_N.bag?rlkey=9yu7dygivxy4wm1n8ozi39mdp&st=614txplf&dl=0
 
+The public datasets contain camera images, IMU measurements, raw GNSS observations, broadcast ephemerides and supporting GNSS information. Agent N's receiver-reported accuracy fields support peer uncertainty weighting; its online position is estimated by standalone GVINS. Reference trajectories and RTCM correction streams are not required as online estimator inputs. Reference trajectories are not distributed in this release.
+
 ### Download and verify
 
-From the repository root:
+Run from the repository root on Ubuntu:
 
 ```bash
-bash scripts/download_dataset.sh experiment2 "$HOME/dcgvins_datasets"
-bash scripts/download_dataset.sh experiment3 "$HOME/dcgvins_datasets"
+bash scripts/download_dataset.sh uav "$HOME/dcgvins_datasets"
+bash scripts/download_dataset.sh handheld "$HOME/dcgvins_datasets"
 ```
 
-The download script uses SHA-256 checksums and stores bags with the exact filenames required by the launch scripts. Alternatively, download the bags manually using the links above and arrange them as follows, copying the accompanying support files from `dataset/`:
+The script downloads the two bags, copies the associated support files and checks the SHA-256 hashes. The local filenames match the Dropbox filenames in the table. Alternatively, download manually and copy the corresponding runtime support files into the following layout:
 
 ```text
 dcgvins_datasets/
-├── experiment2/
-│   ├── runtime/
-│   │   ├── Algorithm_Input/
-│   │   │   ├── Agent_M_runtime.bag
-│   │   │   ├── Agent_N_runtime.bag
-│   │   │   └── playback_topics.txt
-│   │   ├── Calibration/
-│   │   └── SHA256SUMS
-│   └── ground_truth/
-│       ├── Agent_M_RTK_GT.csv
+├── uav/
+│   └── runtime/
+│       ├── Algorithm_Input/
+│       │   ├── Agent_M_UAV.bag
+│       │   ├── Agent_N_UAV.bag
+│       │   └── playback_topics.txt
+│       ├── Calibration/
 │       └── SHA256SUMS
-└── experiment3/
-    ├── runtime/
-    │   ├── Algorithm_Input/
-    │   │   ├── Agent_M_runtime_1600s.bag
-    │   │   ├── Agent_N_runtime_1600s.bag
-    │   │   └── playback_topics.txt
-    │   ├── Calibration/
-    │   └── SHA256SUMS
-    └── ground_truth/
-        ├── Agent_M_RTK_GT.csv
+└── handheld/
+    └── runtime/
+        ├── Algorithm_Input/
+        │   ├── Agent_M.bag
+        │   ├── Agent_N.bag
+        │   └── playback_topics.txt
+        ├── Calibration/
         └── SHA256SUMS
 ```
 
-The runtime bags contain camera images, IMU measurements, raw GNSS observations, broadcast ephemerides and supporting GNSS information. Agent N's receiver accuracy fields are supplied separately for uncertainty weighting; reference positions and RTCM correction streams are not used as online positioning inputs. Agent N's online position comes from its standalone GVINS estimator.
+The repository's existing internal configuration and launcher paths are retained for compatibility. The downloadable demonstration subset is named by platform, not by manuscript experiment number.
 
-The public release includes only the Agent M RTK reference trajectory. It supports independent evaluation of M's absolute positioning accuracy; validation of both agents' relative positioning accuracy requires both reference trajectories and is outside the scope of this public reference subset.
+## Run the system
 
-## 4. Run DC-GVINS
+Use separate Ubuntu terminals from the repository root. Run only one demonstration at a time because the launchers share an isolated ROS master on port `11335`. Choose a new output directory for each run.
 
-Run one experiment at a time. The launchers start a dedicated ROS master (port 11335), both estimators, the peer bridge and synchronized playback; RViz is started when a desktop display is available. The output directory must not already exist.
+### Terminal 1 — Estimation and synchronized playback
 
 ```bash
-# From repository root
 DATA="$HOME/dcgvins_datasets"
 WS_M="$HOME/dcgvins_ws"
 WS_N="$HOME/gvins_peer_ws"
 mkdir -p "$HOME/dcgvins_results"
 
-# Experiment 2: UAV
-RUN_UAV="$HOME/dcgvins_results/uav_$(date +%Y%m%d_%H%M%S)"
-bash scripts/run_exp2.sh "$DATA/experiment2/runtime" \
-  "$WS_M" "$WS_N" "$RUN_UAV" 159
-
-# Experiment 3: handheld
-RUN_HAND="$HOME/dcgvins_results/handheld_$(date +%Y%m%d_%H%M%S)"
-bash scripts/run_exp3.sh "$DATA/experiment3/runtime" \
-  "$WS_M" "$WS_N" "$RUN_HAND" 1600
+# UAV demonstration
+RUN="$HOME/dcgvins_results/uav_demo"
+bash scripts/run_exp2.sh "$DATA/uav/runtime" \
+  "$WS_M" "$WS_N" "$RUN" 159
 ```
 
-The launcher checks the active executables, cooperative subscriptions and actual DD factor insertion. A successful run produces `RUN_COMPLETE` and the following outputs:
+<details>
+<summary>Run the handheld demonstration instead</summary>
+
+```bash
+DATA="$HOME/dcgvins_datasets"
+WS_M="$HOME/dcgvins_ws"
+WS_N="$HOME/gvins_peer_ws"
+mkdir -p "$HOME/dcgvins_results"
+RUN="$HOME/dcgvins_results/handheld_demo"
+bash scripts/run_exp3.sh "$DATA/handheld/runtime" \
+  "$WS_M" "$WS_N" "$RUN" 1600
+```
+
+</details>
+
+The launcher starts the ROS master, Agent M, Agent N, the peer bridge and synchronized playback. It checks active executables, cooperative subscriptions and actual DD fusion; progress is reported in this terminal. RViz starts automatically if a desktop display is available.
+
+## Visualization and runtime monitoring
+
+### RViz — Dual-agent trajectories
+
+| Display | ROS topic |
+|---|---|
+| Agent M — DC-GVINS (green) | `/dual_visualization/agent_m` |
+| Agent N — Standalone GVINS (blue) | `/dual_visualization/agent_n` |
+
+If RViz does not open automatically, use another terminal while the launcher is active:
+
+```bash
+source /opt/ros/noetic/setup.bash
+source "$HOME/dcgvins_ws/devel/setup.bash"
+export ROS_MASTER_URI=http://127.0.0.1:11335
+export ROS_IP=127.0.0.1
+RUN="$HOME/dcgvins_results/uav_demo"  # use the same directory as Terminal 1
+rviz -d "$RUN/dual_gvins.rviz"
+```
+
+### Terminal 2 — Live DD monitor
+
+After Terminal 1 has created the output directory, open a second terminal in the repository root:
+
+```bash
+RUN="$HOME/dcgvins_results/uav_demo"  # change to handheld_demo if applicable
+python3 scripts/dd_runtime_monitor_v2.py "$RUN"
+```
+
+The monitor reports local estimation activity, DD observations, adaptive weights, communication delay, peer-position updates, MAD diagnostics, actual DD factor insertion, solver status and positioning warnings. DD observation log rows alone do not establish that the corresponding factors entered the graph.
+
+### Terminal 3 — Estimator and peer status
+
+```bash
+RUN="$HOME/dcgvins_results/uav_demo"  # use the same run directory
+tail -F "$RUN/logs/agent_m.log" "$RUN/logs/agent_n_gvins.log" "$RUN/logs/bridge.log" \
+  | grep --line-buffered -E 'GNSS ready|PEER_SOURCE|DCGVINS_FUSION_STATUS|DD Summary|WARN|ERROR'
+```
+
+The fusion status distinguishes inserted DD factor blocks from the raw observation count. `solver_usable=1` indicates the solver reported a usable solution, not a guarantee of positioning accuracy. Stop the monitoring terminals with Ctrl+C independently of the launcher.
+
+### Runtime outputs
 
 ```text
-<output directory>/
-├── agent_m/gnss_result.csv
+<run directory>/
+├── agent_m/
+│   ├── gnss_result.csv
+│   ├── gnss_dd_result.csv
+│   ├── dd_weight_log_full.csv
+│   └── dd_mad_shadow.csv
 ├── agent_n/gnss_result.csv
-├── agent_m/dd_weight_log_full.csv
-├── agent_m/gnss_dd_result.csv
+├── dual_gvins.rviz
 ├── logs/
 └── RUN_COMPLETE
 ```
 
-To monitor the run from another terminal, set `RUN` to its output directory and execute:
+`RUN_COMPLETE` indicates successful completion of the launcher's runtime checks. The released code and playback datasets support system demonstration; this subset does not provide a complete reproduction of all manuscript experiments or accuracy tables.
 
-```bash
-python3 scripts/dd_runtime_monitor_v2.py "$RUN"
-```
+## Code organization
 
-## 5. Evaluate absolute positioning accuracy
-
-```bash
-python3 scripts/evaluate_agent_m.py "$RUN_UAV" \
-  "$DATA/experiment2/ground_truth/Agent_M_RTK_GT.csv" --tolerance 0.1
-
-python3 scripts/evaluate_agent_m.py "$RUN_HAND" \
-  "$DATA/experiment3/ground_truth/Agent_M_RTK_GT.csv" --tolerance 0.1
-```
-
-The evaluation uses valid RTK-fixed epochs (`valid_fix=1`, `fix_type=3`, `carr_soln=2`), monotonic one-to-one nearest timestamp matching within 100 ms by default, and ECEF-to-ENU conversion at each reference position. It reports horizontal, vertical and 3D RMSE, signed vertical bias, matching coverage and error percentiles. No reference-based alignment or fitted height offset is applied. Results are saved to `evaluation_agent_m.json` in the run directory.
-
-### Release validation and scope
-
-The following are direct evaluations of the original verified release configurations and public playback windows, using the original RTK reference data (metres):
-
-| Sequence | Matched M epochs | Horizontal RMSE | Vertical RMSE | 3D RMSE |
-|---|---:|---:|---:|---:|
-| UAV | 708 | 1.662 | 2.057 | 2.645 |
-| Handheld | 3544 | 3.965 | 4.490 | 5.990 |
-
-These are release-run results, not a claim of exact reproduction of every manuscript table. The public playback intervals, engineering configuration (including the compiled DD weighting gain of 4), and evaluation coverage differ from some historical experiments; vertical accuracy discrepancies remain unresolved. Full baseline, communication-ablation and relative-accuracy reproduction is not included in this release subset.
-
-## 6. Code organization
-
-| Path | Purpose |
+| Path | Description |
 |---|---|
-| `estimator/src/estimator.cpp` | Sliding-window optimization and DD factor integration |
-| `estimator/src/real_time_dd_processor.cpp` | Online DD observation construction |
-| `estimator/src/factor/gnss_dd_vector_factor_realtime.hpp` | Vector DD residual, covariance augmentation and whitening |
-| `estimator/src/factor/dd_adaptive_weighting.h` | Adaptive DD weighting |
-| `estimator/scripts/gvins_peer_bridge.py` | Peer state bridge |
-| `config/experiment2/`, `config/experiment3/` | UAV and handheld configurations |
-| `scripts/` | Build, playback, monitoring and evaluation |
+| [`estimator/`](estimator/) | DC-GVINS estimation and DD processing |
+| [`estimator/src/factor/gnss_dd_vector_factor_realtime.hpp`](estimator/src/factor/gnss_dd_vector_factor_realtime.hpp) | DD vector residual, covariance and whitening |
+| [`estimator/src/factor/dd_adaptive_weighting.h`](estimator/src/factor/dd_adaptive_weighting.h) | Adaptive weighting |
+| [`camera_model/`](camera_model/) · [`feature_tracker/`](feature_tracker/) | Visual front end |
+| [`config/`](config/) | Agent configurations and RViz settings |
+| [`dataset/`](dataset/) | Runtime dataset support files |
+| [`dependencies/`](dependencies/) | Pinned dependency versions and peer patch |
+| [`scripts/`](scripts/) | Build, download, playback and monitoring tools |
 
 ## Citation
+
 
 If you find this work useful, please cite:
 
@@ -252,18 +278,6 @@ This repository is provided for research and educational purposes. The software 
 
 This work was supported by the Smart Traffic Fund under the project "Development of an Assisted Navigation and Collision Avoidance System using AI and Location-based Service" (project no. PSRI/73/2309/PR).
 
-
 ### Open-source acknowledgements
 
-DC-GVINS builds upon the following open-source projects:
-
-- [GVINS](https://github.com/HKUST-Aerial-Robotics/GVINS)
-- [VINS-Mono](https://github.com/HKUST-Aerial-Robotics/VINS-Mono)
-- [gnss_comm](https://github.com/HKUST-Aerial-Robotics/gnss_comm)
-- [camodocal](https://github.com/hengli/camodocal)
-- [Ceres Solver](https://github.com/ceres-solver/ceres-solver)
-
-We gratefully acknowledge their contributions.
-Applicable third-party copyright and license notices are retained.
-The historical repository license is preserved in
-[LICENSE-APACHE-2.0](LICENSE-APACHE-2.0).
+DC-GVINS builds upon [GVINS](https://github.com/HKUST-Aerial-Robotics/GVINS), [VINS-Mono](https://github.com/HKUST-Aerial-Robotics/VINS-Mono), [gnss_comm](https://github.com/HKUST-Aerial-Robotics/gnss_comm), [camodocal](https://github.com/hengli/camodocal) and [Ceres Solver](https://github.com/ceres-solver/ceres-solver). We gratefully acknowledge their contributions. Preserve applicable third-party copyright and license notices. The historical repository license is preserved in [LICENSE-APACHE-2.0](LICENSE-APACHE-2.0).
