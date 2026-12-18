@@ -1,0 +1,227 @@
+%YAML:1.0
+
+# ============================================================
+# DC-GVINS 0421 Device2 Configuration
+# Main device: device2
+# Secondary reference device: device1
+# Merged bag:
+#   /home/serena/lab/2025.9/DC-GVINS/0421_device2_main_device1_secondary_dd_compressed.bag
+# ============================================================
+
+
+# ============================================================
+# Agent identity
+# ============================================================
+self_agent_id: 0
+target_agent_id: 1
+
+
+# ============================================================
+# Real-time double-difference GNSS settings
+# ============================================================
+enable_real_time_dd: 1
+gnss_dd_enable: 1
+
+# device1 and device2 start time differs by about 4.9 s,
+# but individual GNSS observations should still be matched by GNSS time.
+# Use a moderate threshold first for robustness.
+dd_time_sync_threshold: 0.05
+max_time_diff: 1.0
+
+dd_max_constraints_per_optimization: 5
+dd_quality_threshold: 0.4
+dd_measurement_std_default: 20.0
+dd_adaptive_weighting: 1
+time_diff_valid: 1
+
+gnss_dd_weight: 0.5
+gnss_ddt_sigma: 0.1
+
+
+# ============================================================
+# Inter-agent communication settings
+# ============================================================
+inter_agent_comm_enable: 1
+inter_agent_comm_timeout: 0.2
+
+gnss_data_broadcast_topic: "/cooperative_gnss/master/gnss_data"
+gnss_data_subscribe_topic: "/cooperative_gnss/secondary/gnss_data"
+position_broadcast_topic: "/cooperative_gnss/master/position"
+position_subscribe_topic: "/cooperative_gnss/secondary/position"
+
+
+# ============================================================
+# Main sensor topics in 0421 merged bag
+# ============================================================
+
+# Recommended first choice:
+# We use /mavros/imu/data because this is the filtered MAVROS IMU topic.
+# The bag also contains /mavros/imu/data_raw, but we do not use it first.
+imu_topic: "/mavros/imu/data"
+
+image_topic: "/camera/color/image_raw"
+
+# In Docker, /home/serena/lab/2025.9/DC-GVINS_FINAL_VALIDATION/DUAL_GVINS_FULL_20261217_182454/agent_m is mapped to:
+# /home/serena/gvins_output
+output_dir: "/home/serena/lab/2025.9/DC-GVINS_FINAL_VALIDATION/DUAL_GVINS_FULL_20261217_182454/agent_m"
+
+
+# ============================================================
+# Camera calibration
+# Keep the original device2 camera model from d2.yaml
+# ============================================================
+model_type: PINHOLE
+camera_name: camera
+
+image_width: 640
+image_height: 480
+
+distortion_parameters:
+   k1: 0.0
+   k2: 0.0
+   p1: 0.0
+   p2: 0.0
+
+projection_parameters:
+   fx: 607.9005126953125
+   fy: 607.8204345703125
+   cx: 331.45037841796875
+   cy: 255.35836791992188
+
+
+# ============================================================
+# Main GNSS settings
+# Main device topics are from /ublox_driver/*
+# ============================================================
+gnss_enable: 1
+
+gnss_meas_topic: "/ublox_driver/range_meas"
+gnss_ephem_topic: "/ublox_driver/ephem"
+gnss_glo_ephem_topic: "/ublox_driver/glo_ephem"
+gnss_iono_params_topic: "/ublox_driver/iono_params"
+gnss_tp_info_topic: "/ublox_driver/time_pulse_info"
+
+# Use relaxed thresholds first.
+# The original 30 / 20 can filter too many measurements in complex road scenes.
+gnss_elevation_thres: 15.0
+gnss_psr_std_thres: 300.0
+gnss_dopp_std_thres: 200.0
+gnss_track_num_thres: 0
+gnss_eph_valid_seconds: 7200
+
+
+# ============================================================
+# Realtime output files
+# ============================================================
+real_time_dd_log_path: "/home/serena/lab/2025.9/DC-GVINS_FINAL_VALIDATION/DUAL_GVINS_FULL_20261217_182454/agent_m/realtime_dd.csv"
+cooperative_result_path: "/home/serena/lab/2025.9/DC-GVINS_FINAL_VALIDATION/DUAL_GVINS_FULL_20261217_182454/agent_m/cooperative_result.csv"
+
+
+# ============================================================
+# Time synchronization settings
+# ============================================================
+gnss_local_online_sync: 0
+gnss_local_time_diff: 18.0
+local_trigger_info_topic: "/external_trigger"
+
+
+# ============================================================
+# Extrinsic parameter between IMU and Camera
+# ============================================================
+
+# Keep fixed first for stable experiment.
+# If you want online calibration later, change this to 1.
+estimate_extrinsic: 0
+
+# T_ic: camera to IMU
+extrinsicRotation: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [-0.00968736, -0.03566391,  0.99931689,
+          -0.99976883,  0.01952876, -0.00899480,
+          -0.01919463, -0.99917301, -0.03584485]
+
+extrinsicTranslation: !!opencv-matrix
+   rows: 3
+   cols: 1
+   dt: d
+   data: [0.13889031, 0.03062556, 0.01680576]
+
+
+# ============================================================
+# Feature tracker parameters
+# ============================================================
+max_cnt: 150
+min_dist: 30
+
+# 0 means process according to incoming feature/image stream configuration.
+# Keep 0 if this was used in your original d2.yaml.
+freq: 0
+
+F_threshold: 1.0
+show_track: 1
+equalize: 1
+fisheye: 0
+
+
+# ============================================================
+# Optimization parameters
+# ============================================================
+max_solver_time: 0.10
+max_num_iterations: 10
+keyframe_parallax: 10.0
+
+
+# ============================================================
+# IMU parameters
+# ============================================================
+acc_n: 0.08
+gyr_n: 0.004
+acc_w: 0.00004
+gyr_w: 2.0e-6
+g_norm: 9.80
+
+
+# ============================================================
+# Time offset between camera and IMU
+# ============================================================
+
+# For the first full run, keep original d2 behavior.
+# If the system is unstable or time offset drifts, we can later test:
+#   estimate_td: 0
+#   td: 0.0
+estimate_td: 1
+td: 0.0
+
+
+# ============================================================
+# Adaptive weighting / ablation settings
+# ============================================================
+weighting_strategy: 3
+
+snr_min: 20.0
+snr_max: 50.0
+
+elevation_min_deg: 5.0
+elevation_max_deg: 90.0
+
+timeout_degraded: 0.5
+timeout_disconnect: 2.0
+weight_decay_rate: 0.9
+enable_weight_logging: 1
+
+
+# ============================================================
+# Fault tolerance settings
+# ============================================================
+fault_tolerance_enable: 1
+connection_timeout_degraded: 0.5
+connection_timeout_disconnect: 2.0
+
+# Ionosphere initialization from original Exp. 3 bag
+gnss_iono_default_parameters: !!opencv-matrix
+   rows: 1
+   cols: 8
+   dt: d
+   data: [2.8870999813079834e-08, 5.960464477539063e-08, -8.940696716308594e-07, 1.5497207641601562e-06, 133120.0, -557056.0, 3670016.0, -2818048.0]

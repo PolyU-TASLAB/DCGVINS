@@ -1,0 +1,30 @@
+DCGVINS upstream commit:
+d2cf40b49c6eb0e6ad3caa4f613713983be3fd74
+
+Standalone GVINS commit:
+d2cf40b49c6eb0e6ad3caa4f613713983be3fd74
+
+gnss_comm commit:
+a2035fec1cc427bba184d25ff1fde8dcf23c9ce1
+
+Operating system:
+NAME="Ubuntu"
+VERSION="20.04.6 LTS (Focal Fossa)"
+ID=ubuntu
+ID_LIKE=debian
+PRETTY_NAME="Ubuntu 20.04.6 LTS"
+VERSION_ID="20.04"
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+VERSION_CODENAME=focal
+UBUNTU_CODENAME=focal
+
+Compiler:
+g++ (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0
+
+Installed library packages:
+libceres-dev	1.14.0-4ubuntu1.1
+libeigen3-dev	3.3.7-2
+libopencv-dev	4.2.0+dfsg-5

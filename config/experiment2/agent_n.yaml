@@ -1,0 +1,79 @@
+%YAML:1.0
+
+imu_topic: "/mavros/imu/data_raw"
+image_topic: "/camera/color/image_raw"
+output_dir: "/tmp/dcgvins_output/agent_n/"
+
+model_type: PINHOLE
+camera_name: camera
+image_width: 640
+image_height: 480
+
+distortion_parameters:
+   k1: 0.0
+   k2: 0.0
+   p1: 0.0
+   p2: 0.0
+
+projection_parameters:
+   fx: 605.086
+   fy: 604.588
+   cx: 329.504
+   cy: 251.842
+
+estimate_extrinsic: 1
+extrinsicRotation: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [0.0826349542278393, -0.0593561868733254, 0.994810689236711, -0.962087080824113, 0.255600518357076, 0.0951673469574977, -0.259922898666312, -0.96495866134019, -0.0359842834227592]
+
+extrinsicTranslation: !!opencv-matrix
+   rows: 3
+   cols: 1
+   dt: d
+   data: [-0.0598079651685372, 0.00686212101373823, 0.00361958236415147]
+
+gnss_enable: 1
+gnss_meas_topic: "/ublox_driver/range_meas"
+gnss_ephem_topic: "/ublox_driver/ephem"
+gnss_glo_ephem_topic: "/ublox_driver/glo_ephem"
+gnss_iono_params_topic: "/ublox_driver/iono_params"
+gnss_tp_info_topic: "/ublox_driver/time_pulse_info"
+
+gnss_elevation_thres: 15.0
+gnss_psr_std_thres: 30.0
+gnss_dopp_std_thres: 20.0
+gnss_track_num_thres: 3
+gnss_ddt_sigma: 0.1
+
+gnss_local_online_sync: 0
+local_trigger_info_topic: "/ublox_driver/time_pulse_info"
+gnss_local_time_diff: 18.0
+
+gnss_iono_default_parameters: !!opencv-matrix
+   rows: 1
+   cols: 8
+   dt: d
+   data: [3.35276126861572e-08, -1.11758708953857e-07, 1.19209289550781e-07, 0, 129024, -163840, -524288, 1310720]
+
+max_cnt: 200
+min_dist: 30
+freq: 30
+F_threshold: 1.0
+show_track: 1
+equalize: 1
+fisheye: 0
+
+max_solver_time: 0.1
+max_num_iterations: 10
+keyframe_parallax: 10.0
+
+acc_n: 0.2
+gyr_n: 0.02
+acc_w: 0.0002
+gyr_w: 2e-05
+g_norm: 9.805
+
+estimate_td: 1
+td: -0.012479850806139912

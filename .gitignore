@@ -1,0 +1,20 @@
+
+
+# Release local artifacts
+*.bag
+*.bag.active
+*.bag.part
+*.pcd
+*.log
+*.pyc
+__pycache__/
+*.bak*
+*.pre_*
+*_height_test*/
+*GT_repaired*
+Agent_N_RTK_GT.csv
+build/
+devel/
+install/
+results/
+ros_home/

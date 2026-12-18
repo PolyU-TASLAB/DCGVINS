@@ -1,0 +1,99 @@
+%YAML:1.0
+
+# common parameters
+imu_topic: "/mavros/imu/data_raw"
+image_topic: "/camera/color/image_raw"
+output_dir: "/home/serena/lab/2025.9/DC-GVINS_FINAL_VALIDATION/DUAL_GVINS_FULL_20261217_182454/agent_n/"
+
+# camera calibration
+model_type: PINHOLE
+camera_name: camera
+image_width: 640
+image_height: 480
+
+distortion_parameters:
+   k1: 0.09215305531643102
+   k2: -0.1664911978594802
+   p1: -0.0001772773575927974
+   p2: 0.003572636345294601
+
+projection_parameters:
+   fx: 533.7610060654348
+   fy: 534.9604271948116
+   cx: 314.49889223574013
+   cy: 240.86994629679413
+
+# Extrinsic parameter between IMU and Camera
+# VINS/GVINS uses camera-to-IMU transform here.
+# From kalibr result: T_ic (cam0 to imu0)
+estimate_extrinsic: 0
+extrinsicRotation: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [-0.01175245, -0.06029037,  0.99811169,
+          -0.99990844, -0.00598724, -0.01213526,
+           0.00670758, -0.99816292, -0.06021448]
+
+extrinsicTranslation: !!opencv-matrix
+   rows: 3
+   cols: 1
+   dt: d
+   data: [0.19592477, 0.02703499, -0.00980202]
+
+# GNSS parameters
+gnss_enable: 1
+gnss_meas_topic: "/ublox_driver/range_meas"
+gnss_ephem_topic: "/ublox_driver/ephem"
+gnss_glo_ephem_topic: "/ublox_driver/glo_ephem"
+gnss_iono_params_topic: "/ublox_driver/iono_params"
+gnss_tp_info_topic: "/ublox_driver/time_pulse_info"
+
+gnss_elevation_thres: 15.0
+gnss_psr_std_thres: 30.0
+gnss_dopp_std_thres: 20.0
+gnss_track_num_thres: 3
+gnss_ddt_sigma: 0.1
+
+gnss_local_online_sync: 0
+local_trigger_info_topic: "/ublox_driver/time_pulse_info"
+gnss_local_time_diff: 18.0
+
+gnss_iono_default_parameters: !!opencv-matrix
+   rows: 1
+   cols: 8
+   dt: d
+   data: [0.1118E-07, 0.2235E-07, -0.4172E-06, 0.6557E-06,
+          0.1249E+06, -0.4424E+06, 0.1507E+07, -0.2621E+06]
+
+# feature tracker parameters
+max_cnt: 150
+min_dist: 20
+freq: 0
+F_threshold: 1.0
+show_track: 1
+equalize: 1
+fisheye: 0
+
+# optimization parameters
+max_solver_time: 0.08
+max_num_iterations: 8
+keyframe_parallax: 10.0
+
+# IMU parameters
+# From kalibr:
+# Accelerometer noise density: 0.01
+# Gyroscope noise density: 0.005
+# Accelerometer random walk: 0.0002
+# Gyroscope random walk: 4e-06
+acc_n: 0.01
+gyr_n: 0.005
+acc_w: 0.0002
+gyr_w: 4.0e-6
+g_norm: 9.80
+
+# unsynchronization parameters
+# Kalibr result gives timeshift cam0 to imu0 = 0.0 s.
+# Keep estimate_td enabled first, initialized at 0.0.
+estimate_td: 1
+td: 0.0
